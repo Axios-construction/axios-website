@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="assets/brand/axios-favicon.png" />
+    <title>Enquire — Axios Construction</title>
+    <meta name="description" content="Start a building enquiry with Axios Construction — project type, suburb, plans, budget and timing in about two minutes." />
+    <link rel="canonical" href="https://axiosconstruction.com.au/enquire.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f3f1;
+        --surface: #ffffff;
+        --surface-2: #eceee9;
+        --ink: #191b1d;
+        --muted: #5a6068;
+        --line: #d8dbd4;
+        --accent: #bc521e;
+        --accent-strong: #9d4214;
+        --accent-ink: #ffffff;
+        --bot-bubble: #eff1ec;
+        --user-bubble: #191b1d;
+        --user-ink: #ffffff;
+        --ok: #2e7d46;
+        --shadow: 0 18px 44px rgba(25, 27, 29, 0.13);
+        --header-bg: #191b1d;
+        --header-ink: #f4f4f1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121416;
+          --surface: #1b1e21;
+          --surface-2: #23272b;
+          --ink: #f1f2ef;
+          --muted: #a6adb4;
+          --line: #34383d;
+          --accent: #e07f42;
+          --accent-strong: #eda26a;
+          --bot-bubble: #26292e;
+          --user-bubble: #e8e9e5;
+          --user-ink: #191b1d;
+          --ok: #6fc48c;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+          --header-bg: #0c0d0e;
+          --header-ink: #f4f4f1;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", "Noto Sans SC", -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      a { color: var(--accent); }
+
+      /* ---------- site-style top bar ---------- */
+      .sitebar {
+        background: var(--header-bg);
+        color: var(--header-ink);
+        position: sticky; top: 0; z-index: 30;
+      }
+      .sitebar-in {
+        max-width: 1180px; margin: 0 auto; padding: 0 20px;
+        min-height: 60px; display: flex; align-items: center; gap: 18px;
+      }
+      .wordmark { font-weight: 800; font-size: 24px; letter-spacing: 0.06em; color: var(--header-ink); text-decoration: none; }
+      .wordmark span { color: #e07f42; }
+      .sitebar nav { display: flex; gap: 4px; margin-left: 10px; }
+      .sitebar nav a {
+        color: var(--header-ink); text-decoration: none; font-size: 14.5px; font-weight: 600;
+        padding: 10px 12px; border-radius: 8px; opacity: 0.85; min-height: 40px; display: inline-flex; align-items: center;
+      }
+      .sitebar nav a:hover { opacity: 1; background: rgba(255,255,255,0.08); }
+      .sitebar .spacer { flex: 1; }
+      .sitebar .phone-link { color: var(--header-ink); text-decoration: none; font-weight: 700; font-size: 15px; padding: 10px 6px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+      .lang-toggle { display: inline-flex; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; overflow: hidden; }
+      .lang-toggle button {
+        border: 0; background: transparent; color: var(--header-ink);
+        padding: 8px 14px; min-height: 38px; font-weight: 700; font-size: 14px;
+      }
+      .lang-toggle button[aria-pressed="true"] { background: #e07f42; color: #191b1d; }
+      @media (max-width: 720px) { .sitebar nav { display: none; } .sitebar .phone-link { display: none; } }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 56px; }
+
+      /* ---------- hero ---------- */
+      .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; padding: 34px 0 26px; }
+      .hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 14px; }
+      .hero h1 em { font-style: normal; color: var(--accent); }
+      .hero p.lede { font-size: 17.5px; color: var(--muted); margin: 0 0 18px; max-width: 34em; }
+      .trust { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+      .trust li {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 7px 13px; font-size: 13.5px; font-weight: 600; display: inline-flex; gap: 7px; align-items: center;
+      }
+      .trust li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+      .hero figure { margin: 0; }
+      .hero img { width: 100%; height: 250px; object-fit: cover; border-radius: 14px 14px 14px 4px; display: block; box-shadow: var(--shadow); }
+      .hero figcaption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+      @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } .hero img { height: 190px; } }
+
+      /* ---------- main grid ---------- */
+      .main-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
+      @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+      /* ---------- chat panel ---------- */
+      .chat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+      .chat-head { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+      .avatar {
+        width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--bg);
+        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px; flex: none;
+      }
+      .avatar span { color: var(--accent); }
+      .chat-head .who { flex: 1; min-width: 0; }
+      .chat-head .who strong { display: block; font-size: 16.5px; }
+      .chat-head .who small { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; flex: none; }
+      .restart-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; padding: 8px 13px; min-height: 40px; font-weight: 600; font-size: 14px; }
+      .restart-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+      .progress { display: flex; gap: 4px; padding: 12px 18px 2px; flex-wrap: wrap; }
+      .progress .step { flex: 1 1 auto; min-width: 74px; }
+      .progress .bar { height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+      .progress .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.35s ease; }
+      .progress .step.done .bar i, .progress .step.now .bar i { width: 100%; }
+      .progress .step.now .bar i { width: 55%; }
+      .progress label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); display: block; margin-top: 5px; }
+      .progress .step.now label { color: var(--accent); }
+      .progress .step.done label { color: var(--ink); }
+      @media (prefers-reduced-motion: reduce) { .progress .bar i { transition: none; } html { scroll-behavior: auto; } }
+
+      .messages { padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 10px; min-height: 340px; max-height: 520px; overflow-y: auto; }
+      .msg { max-width: 86%; padding: 11px 14px; font-size: 15.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+      .msg.bot { background: var(--bot-bubble); border-radius: 15px 15px 15px 4px; align-self: flex-start; }
+      .msg.user { background: var(--user-bubble); color: var(--user-ink); border-radius: 15px 15px 4px 15px; align-self: flex-end; }
+      .msg.bot strong { font-weight: 700; }
+      .msg .sumbox { font-size: 14.5px; }
+      .typing { align-self: flex-start; background: var(--bot-bubble); border-radius: 15px 15px 15px 4px; padding: 13px 16px; display: inline-flex; gap: 5px; }
+      .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.1s infinite; }
+      .typing i:nth-child(2) { animation-delay: 0.18s; } .typing i:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 18px 4px; }
+      .chips:empty { padding: 0 18px; }
+      .chip {
+        border: 1.5px solid var(--accent); color: var(--accent); background: var(--surface);
+        border-radius: 999px; padding: 9px 16px; min-height: 42px; font-weight: 600; font-size: 14.5px;
+      }
+      .chip:hover { background: var(--accent); color: var(--accent-ink); }
+      .chip.ghost { border-color: var(--line); color: var(--muted); }
+      .chip.ghost:hover { border-color: var(--muted); color: var(--ink); background: var(--surface-2); }
+
+      .composer { display: flex; gap: 9px; padding: 12px 18px 16px; }
+      .composer input {
+        flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--surface);
+        color: var(--ink); padding: 11px 14px; min-height: 46px; font-size: 15.5px;
+      }
+      .composer input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+      .send-btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 11px; padding: 0 20px; min-height: 46px; font-weight: 700; }
+      .send-btn:hover { background: var(--accent-strong); }
+      .chat-note { padding: 0 18px 14px; font-size: 12.5px; color: var(--muted); margin: -4px 0 0; }
+
+      /* ---------- summary sidebar ---------- */
+      .side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 76px; }
+      @media (max-width: 960px) { .side { position: static; } }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+      .panel h2 { font-size: 16px; margin: 0 0 4px; letter-spacing: 0.01em; }
+      .panel .sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+      .sum-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .sum-list li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+      .sum-list li:last-child { border-bottom: 0; }
+      .sum-list .k { color: var(--muted); font-weight: 600; flex: none; }
+      .sum-list .v { text-align: right; font-weight: 600; overflow-wrap: break-word; }
+      .sum-list .v.empty { color: var(--muted); font-weight: 400; }
+      .badge { display: none; margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 700; }
+      .badge.show { display: block; }
+      .badge.hot { background: rgba(46,125,70,0.14); color: var(--ok); }
+      .badge.warm { background: rgba(188,82,30,0.13); color: var(--accent); }
+      .badge.early { background: var(--surface-2); color: var(--muted); }
+      .actions { display: none; flex-direction: column; gap: 9px; margin-top: 14px; }
+      .actions.show { display: flex; }
+      .actions a, .actions button {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 14px;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink) !important; border: 0; }
+      .btn-primary:hover { background: var(--accent-strong); }
+      .btn-quiet { background: var(--surface); color: var(--ink) !important; border: 1px solid var(--line); }
+      .btn-quiet:hover { border-color: var(--accent); color: var(--accent) !important; }
+      .copied-note { font-size: 13px; color: var(--ok); font-weight: 700; min-height: 18px; text-align: center; }
+      .send-note { font-size: 13.5px; font-weight: 600; text-align: center; }
+      .send-note:empty { display: none; }
+      .send-note.ok { color: var(--ok); }
+      .send-note.fail { color: var(--accent-strong); }
+      .actions a.fallback { display: none; }
+      .actions a.fallback.show { display: inline-flex; }
+      .btn-primary[disabled] { opacity: 0.6; cursor: default; }
+      .contact-panel p { margin: 0 0 8px; font-size: 14.5px; }
+      .contact-panel p:last-child { margin-bottom: 0; }
+      .contact-panel .k { color: var(--muted); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: block; }
+      .contact-panel a { font-weight: 700; text-decoration: none; }
+      .contact-panel a:hover { text-decoration: underline; }
+
+      /* ---------- FAQ ---------- */
+      .faq { margin-top: 34px; }
+      .faq h2 { font-size: 24px; margin: 0 0 6px; }
+      .faq .sub { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+      .faq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+      .faq-btn {
+        text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px 16px; min-height: 52px; font-weight: 600; font-size: 15px; color: var(--ink);
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      }
+      .faq-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .faq-btn .arr { color: var(--accent); font-weight: 800; }
+
+      footer.site-foot { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+    </style>
+  </head>
+  <body>
+    <header class="sitebar">
+      <div class="sitebar-in">
+        <a class="wordmark" href="/">AXIOS<span>.</span></a>
+        <nav aria-label="Site">
+          <a href="#chat" data-i18n="navChat">Enquire</a>
+          <a href="#faq" data-i18n="navFaq">Common questions</a>
+          <a href="#contact" data-i18n="navContact">Contact</a>
+        </nav>
+        <div class="spacer"></div>
+        <a class="phone-link" href="tel:+61417958871">0417 958 871</a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" id="langZh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <h1 data-i18n="heroTitle">Planning a build? <em>Tell us about your project.</em></h1>
+          <p class="lede" data-i18n="heroLede">Answer a few quick questions here — project type, suburb, plans, budget and timing — and we will come back to you with the next step. It takes about two minutes, any time of day.</p>
+          <ul class="trust">
+            <li data-i18n="trustLicence">NSW Builder Licence 455003C</li>
+            <li data-i18n="trustHbcf">HBCF eligible</li>
+            <li data-i18n="trustAreas">Sydney-wide</li>
+            <li data-i18n="trustReply">Replies within one business day</li>
+          </ul>
+        </div>
+        <figure>
+          <img src="assets/enquiry/hero.webp" width="1920" height="1280" alt="Illustrated rendering of a contemporary two-storey Sydney duplex with pale brick, charcoal cladding and timber battens" />
+          <figcaption data-i18n="heroCaption">New homes, duplexes, knockdown rebuilds, renovations and more — Sydney, NSW.</figcaption>
+        </figure>
+      </section>
+
+      <div class="main-grid">
+        <section class="chat-card" id="chat" aria-label="Axios enquiry chat">
+          <div class="chat-head">
+            <div class="avatar" aria-hidden="true">A<span>.</span></div>
+            <div class="who">
+              <strong data-i18n="chatName">Axios Enquiries</strong>
+              <small><span class="dot"></span><span data-i18n="chatStatus">Online — answers straight away, a person reviews every enquiry</span></small>
+            </div>
+            <button type="button" class="restart-btn" id="restartBtn" data-i18n="restart">Start again</button>
+          </div>
+          <div class="progress" id="progress" aria-hidden="true">
+            <div class="step" data-step="project"><div class="bar"><i></i></div><label data-i18n="pProject">Project</label></div>
+            <div class="step" data-step="suburb"><div class="bar"><i></i></div><label data-i18n="pPlace">Place</label></div>
+            <div class="step" data-step="plans"><div class="bar"><i></i></div><label data-i18n="pPlans">Plans</label></div>
+            <div class="step" data-step="budget"><div class="bar"><i></i></div><label data-i18n="pBudget">Budget</label></div>
+            <div class="step" data-step="timeframe"><div class="bar"><i></i></div><label data-i18n="pTiming">Timing</label></div>
+            <div class="step" data-step="contact"><div class="bar"><i></i></div><label data-i18n="pContact">Contact</label></div>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="chips" id="chips"></div>
+          <form class="composer" id="composer">
+            <input type="text" id="composerInput" autocomplete="off" data-i18n-ph="composerPh" placeholder="Type your answer, or ask a question…" />
+            <button type="submit" class="send-btn" data-i18n="send">Send</button>
+          </form>
+          <p class="chat-note" data-i18n="chatNote">Prefer to talk? Call 0417 958 871 or email info@axiosconstruction.com.au — this chat simply gets your enquiry to us faster.</p>
+        </section>
+
+        <aside class="side">
+          <div class="panel" aria-label="Enquiry summary">
+            <h2 data-i18n="sumTitle">Your enquiry so far</h2>
+            <p class="sub" data-i18n="sumSub">This fills in as you chat. When it is complete you can send it straight to Axios.</p>
+            <ul class="sum-list" id="sumList"></ul>
+            <div class="badge" id="leadBadge"></div>
+            <div class="actions" id="actions">
+              <button type="button" class="btn-primary" id="sendBtn" data-i18n="actSend">Send enquiry to Axios</button>
+              <div class="send-note" id="sendNote" role="status"></div>
+              <a class="btn-quiet fallback" id="emailBtn" href="#" data-i18n="actEmail">Email it instead (opens your mail app)</a>
+              <button type="button" class="btn-quiet" id="copyBtn" data-i18n="actCopy">Copy enquiry summary</button>
+              <button type="button" class="btn-quiet" id="dlBtn" data-i18n="actDownload">Download summary (.txt)</button>
+              <div class="copied-note" id="copiedNote" role="status"></div>
+            </div>
+          </div>
+          <div class="panel contact-panel" id="contact">
+            <h2 data-i18n="contactTitle">Axios Construction Pty Ltd</h2>
+            <p><span class="k" data-i18n="cPhone">Phone</span><a href="tel:+61417958871">0417 958 871</a></p>
+            <p><span class="k" data-i18n="cEmail">Email</span><a href="mailto:info@axiosconstruction.com.au">info@axiosconstruction.com.au</a></p>
+            <p><span class="k" data-i18n="cLicence">Licence / ABN</span><span>NSW Builder Licence 455003C · ABN 33 671 469 702</span></p>
+            <p><span class="k" data-i18n="cWeb">Web</span><a href="https://axiosconstruction.com.au" target="_blank" rel="noopener">axiosconstruction.com.au</a></p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="faq" id="faq">
+        <h2 data-i18n="faqTitle">Common questions</h2>
+        <p class="sub" data-i18n="faqSub">Tap a question and the chat answers it — you can ask in your own words in the chat too.</p>
+        <div class="faq-grid" id="faqGrid"></div>
+      </section>
+
+      <footer class="site-foot">
+        <span>© Axios Construction Pty Ltd · ABN 33 671 469 702</span>
+        <span data-i18n="footLicence">NSW Builder Licence No. 455003C</span>
+        <span data-i18n="footNote">General information only — a formal quote always follows a site visit and review of your plans.</span>
+      </footer>
+    </div>
+
+    <!-- Netlify Forms definition: the live site is hosted on Netlify, which detects this form at deploy time. The chat submits to it via fetch (see the script below); submissions are delivered to info@axiosconstruction.com.au by Netlify's form notifications. -->
+    <form name="axios-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+      <input type="hidden" name="form-name" value="axios-enquiry" />
+      <p hidden><label>Do not fill this out: <input name="bot-field" /></label></p>
+      <input type="text" name="name" />
+      <input type="text" name="contact" />
+      <input type="text" name="contact-preference" />
+      <input type="text" name="project" />
+      <input type="text" name="suburb" />
+      <input type="text" name="plans" />
+      <input type="text" name="budget" />
+      <input type="text" name="timeframe" />
+      <textarea name="details"></textarea>
+      <textarea name="summary"></textarea>
+      <input type="text" name="language" />
+    </form>
+
+    <script>
+      "use strict";
+      /* ================= i18n ================= */
+      var I18N = {
+        en: {
+          navChat: "Enquire", navFaq: "Common questions", navContact: "Contact",
+          heroTitle: 'Planning a build? <em>Tell us about your project.</em>',
+          heroLede: "Answer a few quick questions here — project type, suburb, plans, budget and timing — and we will come back to you with the next step. It takes about two minutes, any time of day.",
+          trustLicence: "NSW Builder Licence 455003C", trustHbcf: "HBCF eligible", trustAreas: "Sydney-wide", trustReply: "Replies within one business day",
+          heroCaption: "New homes, duplexes, knockdown rebuilds, renovations and more — Sydney, NSW.",
+          chatName: "Axios Enquiries", chatStatus: "Online — answers straight away, a person reviews every enquiry",
+          restart: "Start again",
+          pProject: "Project", pPlace: "Place", pPlans: "Plans", pBudget: "Budget", pTiming: "Timing", pContact: "Contact",
+          composerPh: "Type your answer, or ask a question…", send: "Send",
+          chatNote: "Prefer to talk? Call 0417 958 871 or email info@axiosconstruction.com.au — this chat simply gets your enquiry to us faster.",
+          sumTitle: "Your enquiry so far", sumSub: "This fills in as you chat. When it is complete you can send it straight to Axios.",
+          actSend: "Send enquiry to Axios", actEmail: "Email it instead (opens your mail app)", actCopy: "Copy enquiry summary", actDownload: "Download summary (.txt)",
+          contactTitle: "Axios Construction Pty Ltd",
+          cPhone: "Phone", cEmail: "Email", cOffice: "Office", cLicence: "Licence / ABN", cWeb: "Web",
+          faqTitle: "Common questions", faqSub: "Tap a question and the chat answers it — you can ask in your own words in the chat too.",
+          wpTitle: "How this sits on axiosconstruction.com.au",
+          wpBody: "On the live site this chat opens from the orange button in the bottom-right corner of every page, so a visitor can start an enquiry without leaving the page they are on.",
+          wpStep1: "Visitor taps the chat button and answers six short questions.",
+          wpStep2: "Common questions are answered on the spot, in English or Chinese.",
+          wpStep3: "The finished enquiry is sent straight to info@axiosconstruction.com.au from the page — no mail app needed — ready to quote from.",
+          wpTip: "Planning a project? Chat with us",
+          footLicence: "NSW Builder Licence No. 455003C",
+          footNote: "General information only — a formal quote always follows a site visit and review of your plans.",
+          copied: "Copied — paste it anywhere.",
+          notSet: "—",
+          fields: { project: "Project", suburb: "Suburb", plans: "Plans", budget: "Budget", timeframe: "Timing", contactPref: "Contact via", name: "Name", contact: "Contact detail", details: "Notes" },
+          badgeHot: "Ready to quote — plans, budget and timing line up.",
+          badgeWarm: "Worth a site visit — enough detail to talk next steps.",
+          badgeEarly: "Early stage — we will send some guidance to get you started.",
+          sumHeading: "NEW WEBSITE ENQUIRY — AXIOS CONSTRUCTION",
+          emailSubject: "New website enquiry — ",
+          welcome: "Hi, thanks for visiting Axios Construction. I can take a few details about your project and pass them straight to Tianlong, our builder — it takes about two minutes.\n\nYou can also ask me things like what we build, which areas we cover, or how quoting works.",
+          startChip: "Start my enquiry", faqChip: "I have a question first",
+          qProject: "First up — what sort of project are you planning?",
+          qSuburb: "Which suburb is the property in? (A nearby suburb is fine if you'd rather not give the exact one yet.)",
+          qPlans: "Where are you up to with plans and approvals?",
+          qBudget: "What budget range have you set aside for the build? This helps us advise honestly on what's achievable — there's no wrong answer.",
+          qTimeframe: "When are you hoping to start building?",
+          qContactPref: "How would you like us to get back to you?",
+          qName: "Great. What's your name?",
+          qContactPhone: "What's the best phone number for you?",
+          qContactEmail: "What's the best email address for you?",
+          qContactWechat: "What's your WeChat ID? We'll add you.",
+          qDetails: "Anything else we should know? For example block size, single or double storey, or something specific you want in the build. Type it in, or tap Skip.",
+          skip: "Skip",
+          ackProject: "Got it — ", ackSuburb: " in ", ackMid: ". ",
+          doneMsg: "Thanks, {name} — that's everything we need for now. Your enquiry summary is in the panel on this page: tap “Send enquiry to Axios” and it goes straight to info@axiosconstruction.com.au from here — you'll see a confirmation on this page when it's sent.\n\nTianlong reviews every enquiry personally and replies within one business day. If it's urgent, call 0417 958 871.",
+          needChip: "Tap one of the options above, or ask me a question — I'll keep your place in the enquiry.",
+          needText: "Just type it in the box below — anything short is fine.",
+          faqFallback: "I can help with that once we've got your project details — or for anything specific, call 0417 958 871 and talk to Tianlong directly.",
+          clarifyMsg: "I want to make sure I answer the right thing — is your question about one of these? Tap one, or type your question again in a few words.",
+          clarifyBack: "Back to my enquiry question",
+          clarifyDone: "No, that's everything",
+          closeMsg: "All good — your enquiry is with us. Tianlong replies within one business day; for anything urgent, call 0417 958 871.",
+          sending: "Sending…",
+          sentBtn: "Enquiry sent ✓",
+          sentNote: "Sent to info@axiosconstruction.com.au — Tianlong will reply within one business day.",
+          sendFailNote: "The online send didn't go through. Use “Email it instead” below, or copy the summary and send it yourself.",
+          sentMsg: "Done — your enquiry has been sent to info@axiosconstruction.com.au. Tianlong reviews every enquiry personally and replies within one business day. If it's urgent, call 0417 958 871.",
+          failMsg: "Sorry — the online send didn't go through just now. In the summary panel you'll find “Email it instead”, which opens the same enquiry in your mail app, plus copy and download options. Or call us on 0417 958 871.",
+          afterFaq: "Back to your enquiry —"
+        },
+        zh: {
+          navChat: "在线询价", navFaq: "常见问题", navContact: "联系方式",
+          heroTitle: '打算建房？<em>跟我们说说你的项目。</em>',
+          heroLede: "在这里回答几个简单问题 — 项目类型、区域、图纸、预算和时间 — 我们会尽快回复你下一步怎么做。全程大约两分钟，任何时间都可以。",
+          trustLicence: "新州建筑执照 455003C", trustHbcf: "具备 HBCF 资格", trustAreas: "服务悉尼全区", trustReply: "一个工作日内回复",
+          heroCaption: "新建住宅、双拼别墅、推倒重建、翻新改造等 — 悉尼，新州。",
+          chatName: "Axios 询价助手", chatStatus: "在线 — 即时回复，每条询价都会由真人查看",
+          restart: "重新开始",
+          pProject: "项目", pPlace: "区域", pPlans: "图纸", pBudget: "预算", pTiming: "时间", pContact: "联系",
+          composerPh: "输入你的回答，或者问个问题…", send: "发送",
+          chatNote: "想直接谈？打 0417 958 871 或发邮件到 info@axiosconstruction.com.au — 这个聊天只是让你的询价更快到我们手里。",
+          sumTitle: "你的询价内容", sumSub: "聊天进行时这里会同步填好。完成后可以直接发给 Axios。",
+          actSend: "把询价发送给 Axios", actEmail: "改用邮件发送（打开邮件应用）", actCopy: "复制询价摘要", actDownload: "下载摘要 (.txt)",
+          contactTitle: "Axios Construction Pty Ltd",
+          cPhone: "电话", cEmail: "邮箱", cOffice: "办公室", cLicence: "执照 / ABN", cWeb: "网站",
+          faqTitle: "常见问题", faqSub: "点一个问题，聊天里马上回答 — 你也可以在聊天里用自己的话问。",
+          wpTitle: "它在 axiosconstruction.com.au 上的样子",
+          wpBody: "在正式网站上，这个聊天从每个页面右下角的橙色按钮打开，访客不用离开正在看的页面就能开始询价。",
+          wpStep1: "访客点开聊天按钮，回答六个简短问题。",
+          wpStep2: "常见问题即时回答，英文中文都可以。",
+          wpStep3: "完成的询价会直接从页面发到 info@axiosconstruction.com.au，不用打开邮件应用，可以直接拿来报价。",
+          wpTip: "有建房计划？跟我们聊聊",
+          footLicence: "新州建筑执照号 455003C",
+          footNote: "以上为一般信息 — 正式报价会在看过现场和图纸之后给出。",
+          copied: "已复制 — 粘贴到任何地方都可以。",
+          notSet: "—",
+          fields: { project: "项目类型", suburb: "区域", plans: "图纸进度", budget: "预算", timeframe: "开工时间", contactPref: "联系方式", name: "姓名", contact: "联系详情", details: "备注" },
+          badgeHot: "可以报价了 — 图纸、预算和时间都对得上。",
+          badgeWarm: "值得约看现场 — 信息足够谈下一步了。",
+          badgeEarly: "还在早期阶段 — 我们会先发些建议帮你起步。",
+          sumHeading: "网站新询价 — AXIOS CONSTRUCTION",
+          emailSubject: "网站新询价 — ",
+          welcome: "你好，欢迎来到 Axios Construction。我可以先帮你记录项目的几个基本信息，直接转给我们的建筑商 Tianlong — 大约两分钟就好。\n\n你也可以先问我，比如我们做哪些项目、服务哪些区域、报价流程是怎样的。",
+          startChip: "开始询价", faqChip: "我先问个问题",
+          qProject: "先说说 — 你计划做什么项目？",
+          qSuburb: "房子在哪个区？（暂时不想说具体地址，说个大概区域也可以。）",
+          qPlans: "图纸和审批到哪一步了？",
+          qBudget: "你为这个项目准备的预算大概在哪个范围？这样我们能实事求是地告诉你能做到什么程度 — 没有标准答案。",
+          qTimeframe: "你希望什么时候开工？",
+          qContactPref: "你希望我们用什么方式回复你？",
+          qName: "好的，请问你怎么称呼？",
+          qContactPhone: "你的手机号码是多少？",
+          qContactEmail: "你的邮箱地址是多少？",
+          qContactWechat: "你的微信号是多少？我们会主动加你。",
+          qDetails: "还有什么需要我们知道的吗？比如地块大小、单层还是双层、或者你特别想要的设计。直接输入，或者点“跳过”。",
+          skip: "跳过",
+          ackProject: "好的 — ", ackSuburb: "，在 ", ackMid: "。",
+          doneMsg: "谢谢你，{name} — 需要的信息都齐了。你的询价摘要在页面旁边的面板里：点“把询价发送给 Axios”，就会直接从这里发到 info@axiosconstruction.com.au — 发送成功后页面上会有确认。\n\n每条询价 Tianlong 都会亲自看，一个工作日内回复。如果着急，直接打 0417 958 871。",
+          needChip: "点一下上面的选项就可以，或者问我一个问题 — 询价进度不会丢。",
+          needText: "在下面输入框里打几个字就行，简短一点没关系。",
+          faqFallback: "这个问题等我们拿到你的项目信息后可以细聊 — 或者有具体问题直接打 0417 958 871 找 Tianlong。",
+          clarifyMsg: "我想确认一下答对方向 — 你问的是下面哪一类？点一个，或者换个说法再打一遍。",
+          clarifyBack: "回到刚才的询价问题",
+          clarifyDone: "不用了，都齐了",
+          closeMsg: "好的 — 你的询价已经在我们这边了。Tianlong 会在一个工作日内回复；着急的话打 0417 958 871。",
+          sending: "正在发送…",
+          sentBtn: "询价已发送 ✓",
+          sentNote: "已发送到 info@axiosconstruction.com.au — Tianlong 会在一个工作日内回复。",
+          sendFailNote: "在线发送没有成功。请用下面的“改用邮件发送”，或者复制摘要自己发。",
+          sentMsg: "好了 — 你的询价已经发送到 info@axiosconstruction.com.au。每条询价 Tianlong 都会亲自看，一个工作日内回复。着急的话打 0417 958 871。",
+          failMsg: "抱歉 — 在线发送刚才没成功。摘要面板里有“改用邮件发送”，会在你的邮件应用里打开同一份询价，还有复制和下载选项。也可以直接打 0417 958 871。",
+          afterFaq: "回到你的询价 —"
+        }
+      };
+
+      /* ================= option sets (canonical EN values) ================= */
+      var OPTIONS = {
+        project: [
+          { v: "New home", en: "New home", zh: "新建住宅" },
+          { v: "Knockdown rebuild", en: "Knockdown rebuild", zh: "推倒重建" },
+          { v: "Duplex", en: "Duplex", zh: "双拼别墅" },
+          { v: "Renovation", en: "Renovation", zh: "翻新改造" },
+          { v: "Extension", en: "Extension", zh: "加建扩建" },
+          { v: "Granny flat", en: "Granny flat", zh: "奶奶房 / 附属住宅" },
+          { v: "Commercial fit-out", en: "Commercial fit-out", zh: "商业装修" },
+          { v: "Pool compliance / remedial", en: "Pool compliance / remedial", zh: "泳池合规 / 维修整改" },
+          { v: "Something else", en: "Something else", zh: "其他" }
+        ],
+        plans: [
+          { v: "DA / CDC approved", en: "DA / CDC approved", zh: "DA / CDC 已批准" },
+          { v: "Plans drawn, not yet approved", en: "Plans drawn, not yet approved", zh: "图纸已画，还没批" },
+          { v: "Architect / designer engaged", en: "Architect / designer engaged", zh: "已找建筑师 / 设计师" },
+          { v: "No plans yet", en: "No plans yet", zh: "还没有图纸" }
+        ],
+        budget: [
+          { v: "Under $500k", en: "Under $500k", zh: "50万以下" },
+          { v: "$500k – $1m", en: "$500k – $1m", zh: "50万 – 100万" },
+          { v: "$1m – $2m", en: "$1m – $2m", zh: "100万 – 200万" },
+          { v: "$2m+", en: "$2m+", zh: "200万以上" },
+          { v: "Not sure yet", en: "Not sure yet", zh: "还不确定" }
+        ],
+        timeframe: [
+          { v: "As soon as possible", en: "As soon as possible", zh: "越快越好" },
+          { v: "In 1–3 months", en: "In 1–3 months", zh: "1–3 个月内" },
+          { v: "In 3–6 months", en: "In 3–6 months", zh: "3–6 个月内" },
+          { v: "In 6–12 months", en: "In 6–12 months", zh: "6–12 个月内" },
+          { v: "Just researching", en: "Just researching", zh: "先了解一下" }
+        ],
+        contactPref: [
+          { v: "Phone call", en: "Phone call", zh: "电话" },
+          { v: "Email", en: "Email", zh: "邮件" },
+          { v: "WeChat", en: "WeChat", zh: "微信" }
+        ]
+      };
+
+      /* synonyms so free text typed at an option step counts as that answer */
+      var SYNS = {
+        project: {
+          "New home": ["new build", "new house", "build a house", "build a home", "新房", "新建", "建新房", "盖房"],
+          "Commercial fit-out": ["commercial", "fit-out", "fitout", "fit out", "office", "retail", "shop", "warehouse", "商业", "商铺", "办公室", "仓库"],
+          "Knockdown rebuild":["knockdown", "knock down", "rebuild", "kdr", "推倒", "重建", "拆建"],
+          "Duplex": ["duplex", "dual occupancy", "双拼", "双户"],
+          "Renovation": ["renovat", "reno", "翻新", "装修", "改造"],
+          "Extension": ["extension", "extend", "加建", "扩建"],
+          "Granny flat": ["granny", "奶奶房", "附属住宅", "secondary dwelling"],
+          "Pool compliance / remedial": ["pool", "泳池", "合规", "整改", "remedial"],
+          "Something else": ["other", "else", "其他", "别的"]
+        }
+      };
+
+      /* ================= FAQ ================= */
+      var FAQS = [
+        {
+          keys: ["what do you build", "services", "what do you do", "你们做", "做什么项目", "业务"],
+          q: { en: "What does Axios build?", zh: "你们做哪些项目？" },
+          a: {
+            en: "Axios is a Sydney builder covering new homes (including knockdown rebuilds and duplexes), renovations, extensions, granny flats, commercial fit-outs and pool compliance / remedial work. The director, Tianlong Yin, runs each project personally with an established network of licensed subcontractors.",
+            zh: "Axios 是悉尼的建筑公司，业务包括新建住宅（含推倒重建和双拼别墅）、翻新改造、加建扩建、奶奶房、商业装修，以及泳池合规和维修整改。每个项目都由公司负责人 Tianlong Yin 亲自管理，配合长期合作的持牌分包团队。"
+          }
+        },
+        {
+          keys: ["area", "suburb", "where", "cover", "location", "区域", "哪里", "地区", "服务范围"],
+          q: { en: "Which areas do you cover?", zh: "你们服务哪些区域？" },
+          a: {
+            en: "Most of our work is on the North Shore, in the Inner West, Eastern Suburbs, Hills District, Northern Beaches and Sutherland Shire — and we consider projects right across greater Sydney. Tell us your suburb in the enquiry and we will confirm straight away if we can take it on.",
+            zh: "我们的工作主要在北岸、内西区、东区、Hills 区、北海滩和 Sutherland Shire，整个大悉尼地区的项目我们也会考虑。在询价里告诉我们你的区域，我们会马上确认能不能接。"
+          }
+        },
+        {
+          keys: ["licence", "license", "licensed", "hbcf", "insurance", "insured", "执照", "保险", "资质"],
+          q: { en: "Are you licensed and insured?", zh: "你们有执照和保险吗？" },
+          a: {
+            en: "Yes. Axios Construction Pty Ltd holds NSW Builder Licence No. 455003C (ABN 33 671 469 702) and HBCF (Home Building Compensation Fund) eligibility, so eligible residential projects are covered by home building compensation insurance as required in NSW.",
+            zh: "有的。Axios Construction Pty Ltd 持有新州建筑执照 455003C（ABN 33 671 469 702），并具备 HBCF（住宅建筑赔偿基金）资格，符合条件的住宅项目会按新州要求投保住宅建筑赔偿保险。"
+          }
+        },
+        {
+          keys: ["quote", "quoting", "how does it work", "process", "报价", "流程", "怎么报"],
+          q: { en: "How does quoting work?", zh: "报价流程是怎样的？" },
+          a: {
+            en: "Three steps: (1) this chat takes your project basics; (2) Tianlong calls you and, if it looks like a fit, arranges a site visit and reviews your plans; (3) you receive a written quote broken down by trade package, with inclusions, exclusions and any provisional allowances clearly marked. No pressure and no obligation from the chat.",
+            zh: "分三步：（1）这个聊天先记录你的项目基本信息；（2）Tianlong 会给你打电话，如果合适就约看现场、审图纸；（3）你会收到一份书面报价，按工种分开列明，包含项、排除项和暂定金额都会标清楚。这个聊天没有任何义务和压力。"
+          }
+        },
+        {
+          keys: ["cost", "price", "how much", "expensive", "多少钱", "价格", "费用", "贵"],
+          q: { en: "How much will my project cost?", zh: "我的项目大概要多少钱？" },
+          a: {
+            en: "Honestly, it depends on the design, finishes, site conditions and approvals — anyone giving a firm price without seeing plans and the site is guessing. What we can do: finish this enquiry, and after a site visit and a look at your plans you will get a detailed written quote broken down by trade, so you can see exactly where the money goes.",
+            zh: "说实话，要看设计、装修标准、地块条件和审批情况 — 没看过图纸和现场就报死价的，基本是猜。我们能做的是：先完成这个询价，看过现场和图纸之后，你会拿到一份按工种拆开的详细书面报价，钱花在哪一目了然。"
+          }
+        },
+        {
+          keys: ["how long", "timeline", "duration", "多久", "工期", "多长时间"],
+          q: { en: "How long does a build take?", zh: "工期大概多久？" },
+          a: {
+            en: "It varies a lot with the scope and approvals — a renovation is very different from a knockdown rebuild with a basement. Once we know your project type, plans status and suburb, we can give you a realistic program range on the first call, and a proper construction program with the quote.",
+            zh: "差别很大，要看工程范围和审批 — 翻新和带地下室的推倒重建完全不是一回事。等我们知道你的项目类型、图纸进度和区域，第一次通话时就能给你一个切合实际的工期范围，正式的施工计划会随报价一起给出。"
+          }
+        },
+        {
+          keys: ["wechat", "微信"],
+          q: { en: "Can I contact you on WeChat?", zh: "可以微信联系吗？" },
+          a: {
+            en: "Yes — a lot of our clients prefer WeChat. Choose WeChat as your preferred contact method in this enquiry and leave your WeChat ID, and we will add you.",
+            zh: "可以 — 很多客户都习惯用微信。在询价里选微信作为联系方式，留下你的微信号，我们会主动加你。"
+          }
+        },
+        {
+          keys: ["da", "cdc", "approval", "council", "审批", "批准", "报建"],
+          q: { en: "Do I need DA or CDC approval first?", zh: "要先拿到 DA 或 CDC 批准吗？" },
+          a: {
+            en: "Not before talking to us. If you already have approved plans, we can move to quoting faster. If you don't, tell us where you're up to — we work with architects and certifiers and can point you to the right pathway (DA through council, or CDC through a private certifier) for your block.",
+            zh: "不用先批好再联系我们。如果图纸已经批了，我们报价可以更快；如果还没有，告诉我们到哪一步了 — 我们和建筑师、认证师都有合作，可以按你的地块情况帮你指清路径（走 council 的 DA，还是走私人认证师的 CDC）。"
+          }
+        }
+      ];
+
+      /* extra free-text keywords (visitors phrase these questions many ways, in both languages) */
+      var EXTRA_KEYS = {
+        0: ["duplex", "knockdown", "knock down", "rebuild", "renovation", "extension", "granny flat", "dual occupancy", "commercial", "fit-out", "new home", "双拼", "推倒重建", "翻新", "加建", "奶奶房", "盖房", "建房", "商业"],
+        1: ["which areas", "what areas", "do you build in", "do you cover", "come to", "based", "哪些区", "服务哪些", "悉尼"],
+        2: ["registered", "builder licence", "home building compensation", "牌照", "注册", "正规"],
+        3: ["site visit", "how do we start", "next step", "get started", "看现场", "上门", "下一步", "怎么开始"],
+        4: ["per square", "per sqm", "per m2", "ballpark", "estimate", "roughly", "造价", "每平", "每平方", "大概多少", "什么价"],
+        5: ["when can you start", "how soon", "start date", "lead time", "什么时候能开工", "多久能完工", "要等多久", "排期"],
+        6: ["add me", "微信号", "加我微信"],
+        7: ["permit", "complying development", "private certifier", "还没批", "要不要批", "认证师"]
+      };
+      Object.keys(EXTRA_KEYS).forEach(function (i) { FAQS[i].keys = FAQS[i].keys.concat(EXTRA_KEYS[i]); });
+      FAQS.push({
+        keys: ["phone number", "your email", "email address", "call you", "contact you", "contact details", "how do i contact", "电话号码", "邮箱地址", "怎么联系", "联系方式", "联系电话"],
+        q: { en: "How do I contact Axios?", zh: "怎么联系你们？" },
+        a: {
+          en: "Call or text Tianlong on 0417 958 871, or email info@axiosconstruction.com.au. If you prefer WeChat, choose it as your contact method in this enquiry and leave your WeChat ID — we will add you. Or simply finish this enquiry and we will come back to you within one business day.",
+          zh: "打电话或发短信给 Tianlong：0417 958 871；邮箱 info@axiosconstruction.com.au。习惯用微信的话，在询价里选“微信”作为联系方式并留下你的微信号，我们会主动加你。也可以直接完成这个询价，我们会在一个工作日内回复你。"
+        }
+      });
+
+      /* ================= state ================= */
+      var lang = "en";
+      var step = "idle"; /* idle, project, suburb, plans, budget, timeframe, contactPref, name, contact, details, done */
+      var data = { project: "", suburb: "", plans: "", budget: "", timeframe: "", contactPref: "", name: "", contact: "", details: "" };
+      var faqReturnStep = null;
+
+      var messagesEl = document.getElementById("messages");
+      var chipsEl = document.getElementById("chips");
+      var inputEl = document.getElementById("composerInput");
+
+      function t() { return I18N[lang]; }
+      function optLabel(group, value) {
+        var list = OPTIONS[group] || [];
+        for (var i = 0; i < list.length; i++) if (list[i].v === value) return list[i][lang];
+        return value;
+      }
+
+      /* ================= rendering ================= */
+      function scrollChat() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+      function addMsg(text, who) {
+        var d = document.createElement("div");
+        d.className = "msg " + who;
+        d.textContent = text;
+        messagesEl.appendChild(d);
+        scrollChat();
+        return d;
+      }
+      function botSay(text, after) {
+        var ty = document.createElement("div");
+        ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
+        messagesEl.appendChild(ty); scrollChat();
+        setTimeout(function () {
+          ty.remove();
+          addMsg(text, "bot");
+          if (after) after();
+        }, 550);
+      }
+      function setChips(items) {
+        chipsEl.innerHTML = "";
+        items.forEach(function (it) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (it.ghost ? " ghost" : "");
+          b.textContent = it.label;
+          b.addEventListener("click", function () { it.onClick(); });
+          chipsEl.appendChild(b);
+        });
+      }
+      function clearChips() { chipsEl.innerHTML = ""; }
+
+      var STEP_PROGRESS = { idle: null, project: "project", suburb: "suburb", plans: "plans", budget: "budget", timeframe: "timeframe", contactPref: "contact", name: "contact", contact: "contact", details: "contact", done: "contact" };
+      var STEP_ORDER = ["project", "suburb", "plans", "budget", "timeframe", "contact"];
+      function renderProgress() {
+        var cur = STEP_PROGRESS[step];
+        var curIdx = cur ? STEP_ORDER.indexOf(cur) : -1;
+        document.querySelectorAll(".progress .step").forEach(function (el) {
+          var idx = STEP_ORDER.indexOf(el.getAttribute("data-step"));
+          el.classList.toggle("done", step === "done" || idx < curIdx);
+          el.classList.toggle("now", step !== "done" && idx === curIdx);
+        });
+      }
+
+      var FIELD_ORDER = ["project", "suburb", "plans", "budget", "timeframe", "contactPref", "name", "contact", "details"];
+      function displayValue(field) {
+        var v = data[field];
+        if (!v) return "";
+        if (OPTIONS[field]) return optLabel(field, v);
+        return v;
+      }
+      function renderSummary() {
+        var ul = document.getElementById("sumList");
+        ul.innerHTML = "";
+        FIELD_ORDER.forEach(function (f) {
+          if (f === "details" && !data.details) return;
+          var li = document.createElement("li");
+          var k = document.createElement("span"); k.className = "k"; k.textContent = t().fields[f];
+          var v = document.createElement("span"); v.className = "v" + (data[f] ? "" : " empty"); v.textContent = data[f] ? displayValue(f) : t().notSet;
+          li.appendChild(k); li.appendChild(v);
+          ul.appendChild(li);
+        });
+        var badge = document.getElementById("leadBadge");
+        var score = leadScore();
+        if (step === "done" || (data.project && data.budget && data.timeframe)) {
+          badge.className = "badge show " + (score >= 4 ? "hot" : score >= 2 ? "warm" : "early");
+          badge.textContent = score >= 4 ? t().badgeHot : score >= 2 ? t().badgeWarm : t().badgeEarly;
+        } else { badge.className = "badge"; badge.textContent = ""; }
+        document.getElementById("actions").classList.toggle("show", step === "done");
+        if (step === "done") updateMailto();
+      }
+      function leadScore() {
+        var s = 0;
+        if (data.plans === "DA / CDC approved") s += 2; else if (data.plans === "Plans drawn, not yet approved") s += 1;
+        if (data.budget === "$1m – $2m" || data.budget === "$2m+") s += 1; else if (data.budget === "$500k – $1m") s += 1;
+        if (data.timeframe === "As soon as possible" || data.timeframe === "In 1–3 months") s += 2; else if (data.timeframe === "In 3–6 months") s += 1;
+        return s;
+      }
+      function summaryText() {
+        var lines = [t().sumHeading, "=============================="];
+        FIELD_ORDER.forEach(function (f) {
+          if (data[f]) lines.push(t().fields[f] + ": " + displayValue(f));
+        });
+        lines.push("------------------------------");
+        lines.push("Sent from axiosconstruction.com.au enquiry chat");
+        return lines.join("\n");
+      }
+      function updateMailto() {
+        var subject = t().emailSubject + (data.project ? optLabel("project", data.project) : "") + (data.suburb ? " — " + data.suburb : "");
+        document.getElementById("emailBtn").href = "mailto:info@axiosconstruction.com.au?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(summaryText());
+      }
+
+      /* ================= flow ================= */
+      function askStep() {
+        renderProgress(); renderSummary();
+        var L = t();
+        if (step === "project") {
+          botSay(L.qProject, function () {
+            setChips(OPTIONS.project.map(function (o) { return { label: o[lang], onClick: function () { chooseOption("project", o); } }; }));
+          });
+        } else if (step === "suburb") {
+          botSay(L.qSuburb); clearChips(); inputEl.focus();
+        } else if (step === "plans") {
+          botSay(L.qPlans, function () {
+            setChips(OPTIONS.plans.map(function (o) { return { label: o[lang], onClick: function () { chooseOption("plans", o); } }; }));
+          });
+        } else if (step === "budget") {
+          botSay(L.qBudget, function () {
+            setChips(OPTIONS.budget.map(function (o) { return { label: o[lang], onClick: function () { chooseOption("budget", o); } }; }));
+          });
+        } else if (step === "timeframe") {
+          botSay(L.qTimeframe, function () {
+            setChips(OPTIONS.timeframe.map(function (o) { return { label: o[lang], onClick: function () { chooseOption("timeframe", o); } }; }));
+          });
+        } else if (step === "contactPref") {
+          botSay(L.qContactPref, function () {
+            setChips(OPTIONS.contactPref.map(function (o) { return { label: o[lang], onClick: function () { chooseOption("contactPref", o); } }; }));
+          });
+        } else if (step === "name") {
+          botSay(L.qName); clearChips(); inputEl.focus();
+        } else if (step === "contact") {
+          var q = data.contactPref === "Email" ? L.qContactEmail : data.contactPref === "WeChat" ? L.qContactWechat : L.qContactPhone;
+          botSay(q); clearChips(); inputEl.focus();
+        } else if (step === "details") {
+          botSay(L.qDetails, function () {
+            setChips([{ label: L.skip, ghost: true, onClick: function () { addMsg(L.skip, "user"); finishFlow(); } }]);
+          });
+          inputEl.focus();
+        }
+      }
+      var NEXT = { project: "suburb", suburb: "plans", plans: "budget", budget: "timeframe", timeframe: "contactPref", contactPref: "name", name: "contact", contact: "details" };
+      function chooseOption(field, opt) {
+        addMsg(opt[lang], "user");
+        data[field] = opt.v;
+        clearChips();
+        step = NEXT[field];
+        setTimeout(askStep, 250);
+      }
+      function acceptText(value) {
+        data[step] = value;
+        if (step === "details") { finishFlow(); return; }
+        step = NEXT[step];
+        setTimeout(askStep, 250);
+      }
+      function finishFlow() {
+        step = "done";
+        clearChips();
+        renderProgress(); renderSummary();
+        var msg = t().doneMsg.replace("{name}", data.name || "");
+        botSay(msg);
+      }
+      function startFlow() {
+        step = "project";
+        askStep();
+      }
+
+      /* ================= free-text understanding ================= */
+      function detectLang(text) { return /[\u3400-\u9fff]/.test(text) ? "zh" : "en"; }
+      function keyHit(low, text, key) {
+        var k = key.toLowerCase();
+        if (/^[a-z0-9 ]+$/.test(k)) {
+          /* word-boundary match so short keys like "da" don't fire inside "day" or "data" */
+          var esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp("(^|[^a-z0-9])" + esc + "([^a-z0-9]|$)").test(low);
+        }
+        return text.indexOf(key) !== -1 || low.indexOf(k) !== -1;
+      }
+      function findFaq(text) {
+        var low = text.toLowerCase();
+        var best = null, bestScore = 0;
+        for (var i = 0; i < FAQS.length; i++) {
+          var score = 0;
+          for (var j = 0; j < FAQS[i].keys.length; j++) {
+            if (keyHit(low, text, FAQS[i].keys[j])) score += Math.max(2, FAQS[i].keys[j].length);
+          }
+          if (score > bestScore) { bestScore = score; best = FAQS[i]; }
+        }
+        return best;
+      }
+      function matchOption(group, text) {
+        var low = text.toLowerCase();
+        var list = OPTIONS[group] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (low.indexOf(list[i].en.toLowerCase()) !== -1 || text.indexOf(list[i].zh) !== -1) return list[i];
+          var syns = (SYNS[group] && SYNS[group][list[i].v]) || [];
+          for (var s = 0; s < syns.length; s++) {
+            if (low.indexOf(syns[s].toLowerCase()) !== -1 || text.indexOf(syns[s]) !== -1) return list[i];
+          }
+        }
+        return null;
+      }
+      function optByValue(group, value) {
+        var list = OPTIONS[group] || [];
+        for (var i = 0; i < list.length; i++) if (list[i].v === value) return list[i];
+        return null;
+      }
+      /* "$500k", "500,000", "$1.2m", "50万", "around 800k" → a budget option */
+      function parseBudget(text) {
+        var low = text.toLowerCase();
+        if (/not sure|don'?t know|no idea|unsure|还不确定|不知道|没定|未定/.test(low)) return optByValue("budget", "Not sure yet");
+        var under = /(under|below|less than|up to|max|以下|以内|不到|不超)/.test(low);
+        var cleaned = text.replace(/,/g, "");
+        var nums = [], m, re = /(\d+(?:\.\d+)?)\s*(k|m|million|万)?/gi;
+        while ((m = re.exec(cleaned)) !== null) {
+          var n = parseFloat(m[1]), unit = (m[2] || "").toLowerCase(), dollars = null;
+          if (unit === "万") dollars = n * 10000;
+          else if (unit === "k") dollars = n * 1000;
+          else if (unit === "m" || unit === "million") dollars = n * 1000000;
+          else if (n >= 10000) dollars = n;
+          if (dollars !== null) nums.push(dollars);
+        }
+        if (!nums.length && /half a million/.test(low)) nums.push(500000);
+        if (!nums.length) return null;
+        var v = nums.length > 1 ? (nums[0] + nums[nums.length - 1]) / 2 : nums[0];
+        if (under && v <= 500000) return optByValue("budget", "Under $500k");
+        if (v < 500000) return optByValue("budget", "Under $500k");
+        if (v < 1000000) return optByValue("budget", "$500k – $1m");
+        if (v < 2000000) return optByValue("budget", "$1m – $2m");
+        return optByValue("budget", "$2m+");
+      }
+      /* "next year", "in 3 months", "ASAP", "下个月", "明年" → a timeframe option */
+      function parseTimeframe(text) {
+        var low = text.toLowerCase();
+        if (/asap|as soon as|immediately|straight away|urgent|尽快|马上|立刻|越快越好/.test(low)) return optByValue("timeframe", "As soon as possible");
+        if (/just researching|just looking|researching|先了解|了解一下|先看看|了解下/.test(low)) return optByValue("timeframe", "Just researching");
+        var m = low.match(/(\d+)\s*(?:months?|个月)/);
+        if (m) { var n = parseInt(m[1], 10); return optByValue("timeframe", n <= 3 ? "In 1–3 months" : n <= 6 ? "In 3–6 months" : "In 6–12 months"); }
+        if (/next month|下个月|下月/.test(low)) return optByValue("timeframe", "In 1–3 months");
+        if (/next year|明年|下一年/.test(low)) return optByValue("timeframe", "In 6–12 months");
+        if (/in a year|a year|一年后|一年左右/.test(low)) return optByValue("timeframe", "In 6–12 months");
+        if (/this year|今年/.test(low)) return optByValue("timeframe", "In 3–6 months");
+        if (/(\d+)\s*(?:weeks?|周|星期)/.test(low)) return optByValue("timeframe", "In 1–3 months");
+        return null;
+      }
+      /* "already approved", "drawn but not approved", "还没图纸" → a plans option */
+      function parsePlans(text) {
+        var low = text.toLowerCase();
+        if (/not (yet )?approved|haven'?t been approved|drawn but|还没批|未批|没有批/.test(low)) return optByValue("plans", "Plans drawn, not yet approved");
+        if (/approved|已批|批了|批准了|批下来/.test(low)) return optByValue("plans", "DA / CDC approved");
+        if (/no plans|no drawings|nothing yet|haven'?t started|没有图纸|还没图纸|没图纸|还没有图/.test(low)) return optByValue("plans", "No plans yet");
+        if (/architect|designer|建筑师|设计师/.test(low)) return optByValue("plans", "Architect / designer engaged");
+        if (/drawn|drawings|图纸/.test(low)) return optByValue("plans", "Plans drawn, not yet approved");
+        return null;
+      }
+      function parseContactPref(text) {
+        var low = text.toLowerCase();
+        if (/wechat|微信/.test(low)) return optByValue("contactPref", "WeChat");
+        if (/e-?mail|邮箱|邮件/.test(low)) return optByValue("contactPref", "Email");
+        if (/phone|call|text|sms|电话|手机|短信/.test(low)) return optByValue("contactPref", "Phone call");
+        return null;
+      }
+      function stepParser(text) {
+        if (step === "project") return matchOption("project", text);
+        if (step === "plans") return parsePlans(text) || matchOption("plans", text);
+        if (step === "budget") return parseBudget(text) || matchOption("budget", text);
+        if (step === "timeframe") return parseTimeframe(text) || matchOption("timeframe", text);
+        if (step === "contactPref") return parseContactPref(text) || matchOption("contactPref", text);
+        return null;
+      }
+      function looksLikeQuestion(text) {
+        if (/[?？]/.test(text)) return true;
+        var low = text.toLowerCase();
+        if (/^(how|what|when|where|why|which|who|do|does|did|can|could|is|are|will|would)\b/.test(low)) return true;
+        if (/how much|how long|do you|can you|请问|什么|多少|哪|怎么|为什么|多久|吗$/.test(low)) return true;
+        return false;
+      }
+      function answerFaq(faq, resume, srcText) {
+        /* answer in the language the visitor actually asked in */
+        var aLang = srcText ? detectLang(srcText) : lang;
+        botSay(faq.a[aLang], function () {
+          if (resume && step !== "idle" && step !== "done") {
+            botSay(t().afterFaq + " " + currentQuestionShort(), function () { reChipsForStep(); });
+          }
+        });
+      }
+      /* no dead ends: offer the likely topics as buttons instead */
+      function clarify(resume) {
+        botSay(t().clarifyMsg, function () {
+          var picks = [FAQS[4], FAQS[5], FAQS[1], FAQS[2], FAQS[7]];
+          var chips = picks.map(function (f) {
+            return { label: f.q[lang], onClick: function () { addMsg(f.q[lang], "user"); answerFaq(f, resume); } };
+          });
+          if (resume && step !== "idle" && step !== "done") {
+            chips.push({ label: t().clarifyBack, ghost: true, onClick: function () { clearChips(); botSay(currentQuestionShort(), function () { reChipsForStep(); }); } });
+          } else if (step === "done") {
+            chips.push({ label: t().clarifyDone, ghost: true, onClick: function () { clearChips(); botSay(t().closeMsg); } });
+          } else {
+            chips.push({ label: t().startChip, ghost: true, onClick: function () { addMsg(t().startChip, "user"); clearChips(); startFlow(); } });
+          }
+          setChips(chips);
+        });
+      }
+      function currentQuestionShort() {
+        var L = t();
+        var map = { project: L.qProject, suburb: L.qSuburb, plans: L.qPlans, budget: L.qBudget, timeframe: L.qTimeframe, contactPref: L.qContactPref, name: L.qName, contact: L.qContactPhone, details: L.qDetails };
+        return map[step] || "";
+      }
+      function reChipsForStep() {
+        if (OPTIONS[step]) {
+          var grp = step;
+          setChips(OPTIONS[grp].map(function (o) { return { label: o[lang], onClick: function () { chooseOption(grp, o); } }; }));
+        } else if (step === "details") {
+          setChips([{ label: t().skip, ghost: true, onClick: function () { addMsg(t().skip, "user"); finishFlow(); } }]);
+        }
+      }
+
+      /* ================= input handling ================= */
+      document.getElementById("composer").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = inputEl.value.trim();
+        if (!text) return;
+        inputEl.value = "";
+        addMsg(text, "user");
+
+        if (step === "idle") {
+          /* a project type typed straight away ("duplex", "推倒重建") starts the flow with it filled in */
+          var pm = looksLikeQuestion(text) ? null : matchOption("project", text);
+          if (pm) {
+            data.project = pm.v;
+            step = "suburb";
+            renderProgress(); renderSummary();
+            botSay(t().ackProject + pm[lang] + t().ackMid, function () { askStep(); });
+            return;
+          }
+          var f0 = findFaq(text);
+          if (f0) { answerFaq(f0, false, text); setTimeout(startPromptChips, 900); return; }
+          if (looksLikeQuestion(text)) { clarify(false); return; }
+          startFlow();
+          return;
+        }
+        if (step === "done") {
+          var fd = findFaq(text);
+          if (fd) { answerFaq(fd, false, text); return; }
+          clarify(false);
+          return;
+        }
+        /* option steps: a typed answer counts first, then a question, then clarify */
+        if (OPTIONS[step]) {
+          var parsed = stepParser(text);
+          if (parsed) { chooseOption(step, parsed); return; }
+          var f = findFaq(text);
+          if (f) { answerFaq(f, true, text); return; }
+          clarify(true);
+          return;
+        }
+        /* text steps: suburb, name, contact, details — but let a question be a question */
+        if (looksLikeQuestion(text)) {
+          var fq = findFaq(text);
+          if (fq) { answerFaq(fq, true, text); return; }
+          clarify(true);
+          return;
+        }
+        if (text.length < 2 && step !== "details") { botSay(t().needText); return; }
+        acceptText(text);
+      });
+
+      function startPromptChips() {
+        if (step !== "idle") return;
+        setChips([
+          { label: t().startChip, onClick: function () { addMsg(t().startChip, "user"); clearChips(); startFlow(); } },
+          { label: t().faqChip, ghost: true, onClick: function () { addMsg(t().faqChip, "user"); clearChips(); clarify(false); } }
+        ]);
+      }
+
+      /* ================= FAQ grid ================= */
+      function renderFaqGrid() {
+        var grid = document.getElementById("faqGrid");
+        grid.innerHTML = "";
+        FAQS.forEach(function (f) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "faq-btn";
+          var s = document.createElement("span"); s.textContent = f.q[lang];
+          var arr = document.createElement("span"); arr.className = "arr"; arr.textContent = "→";
+          b.appendChild(s); b.appendChild(arr);
+          b.addEventListener("click", function () {
+            document.getElementById("chat").scrollIntoView({ behavior: "smooth", block: "start" });
+            addMsg(f.q[lang], "user");
+            answerFaq(f, step !== "idle" && step !== "done");
+            if (step === "idle") setTimeout(startPromptChips, 1200);
+          });
+          grid.appendChild(b);
+        });
+      }
+
+      /* ================= actions ================= */
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        var note = document.getElementById("copiedNote");
+        function done() { note.textContent = t().copied; setTimeout(function () { note.textContent = ""; }, 3000); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryText()).then(done, function () { fallbackCopy(done); });
+        } else fallbackCopy(done);
+      });
+      function fallbackCopy(done) {
+        var ta = document.createElement("textarea");
+        ta.value = summaryText();
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        ta.remove(); done();
+      }
+      document.getElementById("dlBtn").addEventListener("click", function () {
+        var blob = new Blob([summaryText()], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "axios-enquiry.txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      });
+      /* ================= send via Netlify Forms ================= */
+      var sending = false, sentOk = false;
+      document.getElementById("sendBtn").addEventListener("click", function () {
+        if (sending || sentOk) return;
+        sending = true;
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = t().sending;
+        var note = document.getElementById("sendNote");
+        note.textContent = ""; note.className = "send-note";
+        document.getElementById("emailBtn").classList.remove("show");
+        var body = new URLSearchParams();
+        body.append("form-name", "axios-enquiry");
+        body.append("bot-field", "");
+        body.append("name", data.name);
+        body.append("contact", data.contact);
+        body.append("contact-preference", data.contactPref);
+        body.append("project", data.project);
+        body.append("suburb", data.suburb);
+        body.append("plans", data.plans);
+        body.append("budget", data.budget);
+        body.append("timeframe", data.timeframe);
+        body.append("details", data.details);
+        body.append("summary", summaryText());
+        body.append("language", lang);
+        fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        }).then(function (r) {
+          if (!r.ok) throw new Error("send failed");
+          sending = false; sentOk = true;
+          btn.textContent = t().sentBtn;
+          note.textContent = t().sentNote; note.className = "send-note ok";
+          botSay(t().sentMsg);
+        }).catch(function () {
+          /* mailto is only the fallback if the form send itself fails */
+          sending = false;
+          btn.disabled = false;
+          btn.textContent = t().actSend;
+          note.textContent = t().sendFailNote; note.className = "send-note fail";
+          updateMailto();
+          document.getElementById("emailBtn").classList.add("show");
+          botSay(t().failMsg);
+        });
+      });
+      document.getElementById("restartBtn").addEventListener("click", resetAll);
+      function resetAll() {
+        data = { project: "", suburb: "", plans: "", budget: "", timeframe: "", contactPref: "", name: "", contact: "", details: "" };
+        step = "idle";
+        sending = false; sentOk = false;
+        var sb = document.getElementById("sendBtn");
+        sb.disabled = false; sb.textContent = t().actSend;
+        var sn = document.getElementById("sendNote");
+        sn.textContent = ""; sn.className = "send-note";
+        document.getElementById("emailBtn").classList.remove("show");
+        messagesEl.innerHTML = ""; clearChips();
+        renderProgress(); renderSummary();
+        greet();
+      }
+
+      /* ================= language ================= */
+      function applyLang() {
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (I18N[lang][key] !== undefined) el.innerHTML = I18N[lang][key];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n-ph");
+          if (I18N[lang][key] !== undefined) el.setAttribute("placeholder", I18N[lang][key]);
+        });
+        document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("langZh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        renderFaqGrid(); renderSummary(); renderProgress();
+        if (step !== "idle" && step !== "done") reChipsForStep();
+        if (step === "idle") startPromptChips();
+      }
+      document.getElementById("langEn").addEventListener("click", function () { if (lang !== "en") { lang = "en"; applyLang(); } });
+      document.getElementById("langZh").addEventListener("click", function () { if (lang !== "zh") { lang = "zh"; applyLang(); } });
+
+      /* ================= init ================= */
+      function greet() {
+        botSay(t().welcome, function () { startPromptChips(); });
+      }
+      renderProgress(); renderSummary(); renderFaqGrid();
+      greet();
+    </script>
+  </body>
+</html>
